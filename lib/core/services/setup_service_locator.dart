@@ -279,7 +279,7 @@ Future<void> setupServiceLocator() async {
     return Hadith40Cubit(sl<Hadith40Repo>());
   });
 
-  sl.registerLazySingleton<ReciterCubit>(() {
+  sl.registerFactory<ReciterCubit>(() {
     return ReciterCubit(sl<ReciterRepo>());
   });
 

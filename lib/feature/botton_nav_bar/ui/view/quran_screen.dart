@@ -218,15 +218,14 @@ class _QuranViewScreenState extends State<QuranViewScreen> {
     return Scaffold(
       extendBody: true,
       extendBodyBehindAppBar: true,
-      backgroundColor: Theme.of(context).primaryColorLight,
+      // backgroundColor: Theme.of(context).primaryColorLight,
       endDrawer: ValueListenableBuilder<int>(
         valueListenable: _currentPageNotifier,
         builder: (context, page, child) {
           final pos = QuranPageIndex.firstAyahOnPage(page);
           return QuranDrawer(
             currentSurahIndex: pos.surah,
-            onSurahSelected: (surahIndex) {
-              final pageNum = getPageNumber(surahIndex, 1);
+            onPageSelected: (pageNum) {
               Navigator.pop(context);
               if (pageNum != _currentPageNotifier.value) {
                 _onSliderChanged(pageNum);

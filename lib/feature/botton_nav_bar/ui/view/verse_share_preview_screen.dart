@@ -117,9 +117,9 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // _buildSectionTitle("سمات التصميم"),
-                  // SizedBox(height: 10.h),
-                  // _buildThemeSelector(),
+                  _buildSectionTitle("سمات التصميم"),
+                  SizedBox(height: 10.h),
+                  _buildThemeSelector(),
 
                   // SizedBox(height: 20.h),
                   _buildSectionTitle("حجم الخط"),
@@ -127,7 +127,7 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
                     value: _fontSize,
                     min: 18,
                     max: 40,
-                    activeColor: Colors.grey,//_selectedTheme.secondaryColor,
+                    activeColor: Colors.grey, //_selectedTheme.secondaryColor,
                     // thumbColor: Colors.white,
                     inactiveColor: Theme.of(context).primaryColorDark,
                     onChanged: (v) => setState(() => _fontSize = v),
@@ -282,26 +282,70 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
     );
   }
 
+  Color _readableColor(Color color, Color backgroundColor) {
+    if (_contrastRatio(color, backgroundColor) >= 4.5) return color;
+
+    final backgroundBrightness = ThemeData.estimateBrightnessForColor(
+      backgroundColor,
+    );
+    return backgroundBrightness == Brightness.dark
+        ? Colors.white
+        : Colors.black;
+  }
+
+  Color _verseNumberColor(Color backgroundColor) {
+    final backgroundBrightness = ThemeData.estimateBrightnessForColor(
+      backgroundColor,
+    );
+    final accentColor =
+        backgroundBrightness == Brightness.dark
+            ? Colors.transparent
+            : Colors.transparent;
+
+    return _readableColor(accentColor, backgroundColor);
+  }
+
+  double _contrastRatio(Color foreground, Color background) {
+    final foregroundLuminance = foreground.computeLuminance();
+    final backgroundLuminance = background.computeLuminance();
+    final lighter =
+        foregroundLuminance > backgroundLuminance
+            ? foregroundLuminance
+            : backgroundLuminance;
+    final darker =
+        foregroundLuminance > backgroundLuminance
+            ? backgroundLuminance
+            : foregroundLuminance;
+
+    return (lighter + 0.05) / (darker + 0.05);
+  }
+
   Widget _buildImageContent() {
-    final bool isDark = _selectedTheme == VerseShareTheme.themes[1];
+    final backgroundColor = _selectedTheme.backgroundColor;
+    final primaryColor = _readableColor(
+      _selectedTheme.primaryColor,
+      backgroundColor,
+    );
+    final secondaryColor = _verseNumberColor(backgroundColor);
+    final bool isDark =
+        ThemeData.estimateBrightnessForColor(backgroundColor) ==
+        Brightness.dark;
 
     // ── نلف الكل في Theme محلي لإعطاء SurahHeaderWidget اللون الصح ──
     return Theme(
       data: Theme.of(context).copyWith(
         textTheme: Theme.of(context).textTheme.copyWith(
-          bodyLarge: Theme.of(context).textTheme.bodyLarge?.copyWith(
-            color: _selectedTheme.primaryColor,
-          ),
+          bodyLarge: Theme.of(
+            context,
+          ).textTheme.bodyLarge?.copyWith(color: primaryColor),
         ),
       ),
       child: Container(
         width: double.infinity,
-        decoration: BoxDecoration(color: _selectedTheme.backgroundColor),
+        decoration: BoxDecoration(color: backgroundColor),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 8.h),
-
             // ─── Header السورة من الباكدج ───
             SurahHeaderWidget(suraNumber: widget.surah),
 
@@ -341,10 +385,10 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
               surah: widget.surah,
               ayah: widget.ayah,
               fontSize: _fontSize,
-              
+
               isDark: isDark,
-              primaryColor: _selectedTheme.primaryColor,
-              secondaryColor: _selectedTheme.secondaryColor,
+              primaryColor: primaryColor,
+              secondaryColor: secondaryColor,
             ),
 
             // ─── التفسير إن وُجد ───
@@ -353,7 +397,7 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
                 padding: EdgeInsets.symmetric(horizontal: 20.w),
                 child: Divider(
                   height: 16,
-                  color: _selectedTheme.primaryColor.withValues(alpha: 0.25),
+                  color: primaryColor.withValues(alpha: 0.25),
                 ),
               ),
               Padding(
@@ -364,7 +408,7 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
                   textDirection: TextDirection.rtl,
                   style: TextStyle(
                     fontSize: (_fontSize * 0.58).sp,
-                    color: _selectedTheme.primaryColor.withValues(alpha: 0.75),
+                    color: primaryColor.withValues(alpha: 0.75),
                     fontFamily: 'Amiri',
                     height: 1.7,
                   ),
@@ -382,6 +426,11 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
   }
 
   Widget _buildBottomBanner() {
+    final primaryColor = _readableColor(
+      _selectedTheme.primaryColor,
+      _selectedTheme.backgroundColor,
+    );
+
     return Padding(
       padding: EdgeInsets.only(bottom: 14.h, top: 6.h),
       child: Row(
@@ -390,7 +439,7 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
           Container(
             width: 30.w,
             height: 0.8,
-            color: _selectedTheme.primaryColor.withValues(alpha: 0.2),
+            color: primaryColor.withValues(alpha: 0.2),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: 8.w),
@@ -400,7 +449,7 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
                 fontSize: 12.sp,
                 fontFamily: 'Amiri',
                 fontWeight: FontWeight.bold,
-                color: _selectedTheme.primaryColor.withValues(alpha: 0.45),
+                color: primaryColor.withValues(alpha: 0.45),
                 letterSpacing: 0.5,
               ),
             ),
@@ -408,7 +457,7 @@ class _VerseSharePreviewScreenState extends State<VerseSharePreviewScreen> {
           Container(
             width: 30.w,
             height: 0.8,
-            color: _selectedTheme.primaryColor.withValues(alpha: 0.2),
+            color: primaryColor.withValues(alpha: 0.2),
           ),
         ],
       ),
@@ -517,16 +566,17 @@ class _VerseOthmanicWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ayahData = quran.firstWhere(
-      (e) => e['sora'] == surah && e['aya_no'] == ayah ,
+      (e) => e['sora'] == surah && e['aya_no'] == ayah,
     );
 
     final int pageNumber = ayahData['page'];
 
-    final String othmanicText = ayahData['qcfData']
-        .toString()
-        .replaceAll('\n', '')
-        .replaceAll(RegExp(r'\s+'), ' ')
-        .trimRight();
+    final String othmanicText =
+        ayahData['qcfData']
+            .toString()
+            .replaceAll('\n', '')
+            .replaceAll(RegExp(r'\s+'), ' ')
+            .trimRight();
 
     final String glyph = getaya_noQCF(surah, ayah);
 
@@ -538,49 +588,50 @@ class _VerseOthmanicWidget extends StatelessWidget {
       textWithoutGlyph = othmanicText.substring(
         0,
         othmanicText.length - glyph.length,
-      
       );
     }
 
     final defaultStyle = QuranTextStyles.qcfStyle(
-
       pageNumber: pageNumber,
       height: 1.8,
-      color: primaryColor,
     );
 
-    final mainTextStyle = defaultStyle.copyWith(
-      fontSize: fontSize,
-      height: 1.8,
-      
+    final mainTextStyle = _qcfTextStyle(
+      defaultStyle.copyWith(fontSize: fontSize, height: 1.8),
+      primaryColor,
     );
 
-    final numberTextStyle = defaultStyle.copyWith(
-      fontSize: fontSize,
-      height: 1.8,
-      color: secondaryColor,
+    final numberTextStyle = _qcfTextStyle(
+      defaultStyle.copyWith(fontSize: fontSize, height: 1.8),
+      secondaryColor,
     );
 
     return Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: 20.w,
-      ),
+      padding: EdgeInsets.symmetric(horizontal: 20.w),
       child: RichText(
         textAlign: TextAlign.center,
         text: TextSpan(
           children: [
-            TextSpan(
-              text: textWithoutGlyph,
-              style: mainTextStyle,
-            ),
+            TextSpan(text: textWithoutGlyph, style: mainTextStyle),
             if (hasGlyph)
               TextSpan(
                 text: glyph,
-                style: numberTextStyle,
+                style: defaultStyle.copyWith(
+                  color: Colors.red,
+                  fontSize: fontSize,
+                ),
               ),
           ],
         ),
       ),
+    );
+  }
+
+  TextStyle _qcfTextStyle(TextStyle style, Color color) {
+    return style.copyWith(
+      color: null,
+      foreground:
+          Paint()..colorFilter = ColorFilter.mode(color, BlendMode.srcIn),
     );
   }
 }

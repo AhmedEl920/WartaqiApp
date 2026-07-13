@@ -43,25 +43,25 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     final primaryColor = Theme.of(context).colorScheme.primary;
-
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return Scaffold(
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-              Image.asset(
-              AppImage.splashImageLight,
-                width: 150.w,
-                height: 150.h,
-              ),
-            const SizedBox(height: 20),
+            Image.asset(
+              isDark ? AppImage.splashImageDark : AppImage.splashImageLight,
+              width: 150.w,
+              height: 150.h,
+            ),
+            const SizedBox(height: 10),
             Text(
-          "اقْرَأْ وَارْتَقِ وَرَتِّلْ",
-          style: context.textTheme.titleLarge!.copyWith(
-            fontFamily: 'Amiri',
-            fontSize: 22.sp,
-          ),
-        ),
+              "اقْرَأْ وَارْتَقِ وَرَتِّلْ",
+              style: context.textTheme.titleLarge!.copyWith(
+                fontFamily: 'Amiri',
+                fontSize: 22.sp,
+              ),
+            ),
             const SizedBox(height: 40),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 50.0),

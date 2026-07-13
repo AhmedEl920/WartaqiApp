@@ -15,6 +15,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
   Map<int, bool> expandedCards = {};
   late ScrollController _scrollController;
   late TextEditingController _searchController;
+  late ReciterCubit _reciterCubit;
 
   @override
   void initState() {
@@ -24,6 +25,12 @@ class _RecitersScreenState extends State<RecitersScreen> {
 
     // Listen to scroll events for pagination
     _scrollController.addListener(_onScroll);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _reciterCubit = context.read<ReciterCubit>();
   }
 
   @override
@@ -38,7 +45,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
     // Load more when user is 200px from the bottom
     if (_scrollController.position.pixels >=
         _scrollController.position.maxScrollExtent - 200) {
-      final cubit = context.read<ReciterCubit>();
+      final cubit = _reciterCubit;
       final state = cubit.state;
 
       // Debug scroll trigger
@@ -58,11 +65,11 @@ class _RecitersScreenState extends State<RecitersScreen> {
   }
 
   void _onSearchChanged(String value) {
-    context.read<ReciterCubit>().searchReciters(value);
+    _reciterCubit.searchReciters(value);
   }
 
   Future<void> _onRefresh() async {
-    context.read<ReciterCubit>().refresh();
+    _reciterCubit.refresh();
     // Reset expanded cards on refresh
     setState(() {
       expandedCards.clear();
@@ -81,25 +88,28 @@ class _RecitersScreenState extends State<RecitersScreen> {
           child: Padding(
             padding: const EdgeInsets.all(10.0),
             child: TextField(
-                   style:  TextStyle(
-              color:Theme.of( context).primaryColorDark ,
-              fontSize: 18,
-              fontFamily: 'Amiri',
-              fontWeight: FontWeight.bold,
-            ),
+              style: TextStyle(
+                color: Theme.of(context).primaryColorDark,
+                fontSize: 18,
+                fontFamily: 'Amiri',
+                fontWeight: FontWeight.bold,
+              ),
               onTapOutside: (event) {
                 FocusScope.of(context).unfocus();
               },
               controller: _searchController,
               // style: const TextStyle(color: AppColors.black, fontSize: 18),
               decoration: InputDecoration(
-                hint: Text( "بحث عن قارئ",style: TextStyle(
-                  color: Theme.of(context).primaryColorDark,
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                  fontFamily:   'Amiri',
-                ),),
-                
+                hint: Text(
+                  "بحث عن قارئ",
+                  style: TextStyle(
+                    color: Theme.of(context).primaryColorDark,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    fontFamily: 'Amiri',
+                  ),
+                ),
+
                 fillColor: Theme.of(context).cardColor,
                 border: const OutlineInputBorder(),
                 suffixIcon:
@@ -111,7 +121,10 @@ class _RecitersScreenState extends State<RecitersScreen> {
                             _onSearchChanged('');
                           },
                         )
-                        :  Icon(Icons.search,color: Theme.of(context).primaryColorDark,),
+                        : Icon(
+                          Icons.search,
+                          color: Theme.of(context).primaryColorDark,
+                        ),
               ),
               onChanged: _onSearchChanged,
             ),
@@ -215,9 +228,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
                         ),
                         const SizedBox(height: 16),
                         ElevatedButton(
-                          onPressed:
-                              () =>
-                                  context.read<ReciterCubit>().fetchReciters(),
+                          onPressed: () => _reciterCubit.fetchReciters(),
                           child: const Text("إعادة المحاولة"),
                         ),
                       ],
@@ -250,7 +261,7 @@ class _RecitersScreenState extends State<RecitersScreen> {
           if (state is ReciterLoaded && state.reciters.isNotEmpty) {
             return FloatingActionButton.extended(
               onPressed: () {
-                final cubit = context.read<ReciterCubit>();
+                final cubit = _reciterCubit;
                 showDialog(
                   context: context,
                   builder:

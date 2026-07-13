@@ -26,8 +26,11 @@ android {
     dependencies {
         implementation("org.jetbrains.kotlin:kotlin-stdlib:1.9.10")
         coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
-        implementation("androidx.glance:glance-appwidget:1.1.0")
-        implementation("androidx.glance:glance-material3:1.1.0")
+        // توحيد الـ version مع resolutionStrategy (1.1.1)
+        implementation("androidx.glance:glance-appwidget:1.1.1")
+        implementation("androidx.glance:glance-material3:1.1.1")
+        // WorkManager — Fallback لتحديث الـ widget بعيداً عن AlarmManager
+        implementation("androidx.work:work-runtime-ktx:2.9.1")
     }
 
     kotlinOptions {
@@ -38,7 +41,7 @@ android {
         applicationId = "com.islamic.wartaqi.app"
         minSdk = flutter.minSdkVersion   
         targetSdk = flutter.targetSdkVersion 
-        versionCode = 7
+        versionCode = 8
         versionName = "1.0.0"
     }
 
